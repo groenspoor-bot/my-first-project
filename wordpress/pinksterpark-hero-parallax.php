@@ -34,7 +34,7 @@ add_action('wp_footer', function () {
   css.id = 'pp-hero-parallax-css';
   css.textContent = SELECTORS.map(function (s) {
     return s + '{background-size:var(--pp-bs,cover)!important;background-position:center var(--pp-y,50%)!important;' +
-      'background-repeat:no-repeat!important;background-attachment:scroll!important}';
+      'background-repeat:no-repeat!important;background-attachment:scroll!important;transition:none!important}';
   }).join('');
   document.head.appendChild(css);
 
