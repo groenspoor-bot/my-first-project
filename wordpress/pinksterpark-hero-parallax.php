@@ -1,14 +1,17 @@
 <?php
 /**
- * Pinksterpark: gentle "floating" (parallax) background for the Home banner and the About hero.
+ * Pinksterpark: "floating" (parallax) background for the Home banner and the About hero.
  *
- * Why: the theme's own parallax shifts the banner picture while scrolling. With a short, wide picture it
- * runs out and shows a grey strip. This script sizes each picture so it always has room to move, then
- * moves it more slowly than the page so the content appears to float over it.
+ * The picture moves more slowly than the page, so the page appears to float over it.
  *
- * How: the size and position are applied through a stylesheet rule (with !important) driven by CSS
- * variables set on the parent element, because the theme rewrites the banner's own style attribute
- * on every scroll.
+ * How it works
+ *  - The picture is sized to cover the area. If that leaves less spare height than ZOOM_ROOM allows,
+ *    it is enlarged a little so there is room to move (never more than needed).
+ *  - While the area scrolls from its starting place until it leaves the top of the screen, the picture
+ *    slides down inside it by up to SPEED x the distance scrolled, limited by the spare height.
+ *  - Size and position are applied through a stylesheet rule (!important) driven by CSS variables on the
+ *    parent element, because the theme rewrites the banner's own style attribute on every scroll and
+ *    Elementor adds a background transition (switched off here).
  *
  * Applies to:
  *  - Home page banner:  .top-banner-wrap .banner-inner   (theme header image)
@@ -26,7 +29,8 @@ add_action('wp_footer', function () {
 <script id="pp-hero-parallax">
 (function () {
   var SELECTORS = ['.top-banner-wrap .banner-inner', '.elementor-element-188b7c6'];
-  var MOVE = 0.22;          // how far the picture travels, as a share of the area's height
+  var SPEED = 0.45;         // picture slides this share of the distance scrolled (0 = none, 1 = pinned to the screen)
+  var ZOOM_ROOM = 0.40;     // enlarge the picture, if needed, until it has this share of the area's height to move in
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var items = [];
 
@@ -54,18 +58,20 @@ add_action('wp_footer', function () {
 
   function update() {
     ticking = false;
-    var vh = window.innerHeight;
+    var vh = window.innerHeight, sy = window.pageYOffset;
     items.forEach(function (it) {
       var r = it.el.getBoundingClientRect(), bw = r.width, bh = r.height;
       if (!bw || !bh) { return; }
-      var travel = reduce ? 0 : Math.round(bh * MOVE);
-      var w = Math.max(bw, (bh + travel) * it.ratio), h = w / it.ratio;
-      var extra = h - bh;                         // room the picture has to move
-      var t = Math.min(extra, travel);
-      var base = -(extra - t) / 2;                // keep the picture centred
-      var p = (vh - r.top) / (vh + bh);           // 0 when the area enters at the bottom, 1 when it leaves at the top
-      p = Math.min(1, Math.max(0, p));
-      var y = base - t * (1 - p);
+      var docTop = r.top + sy;
+      var start = Math.max(0, docTop - vh);            // scroll position where the area starts to matter
+      var range = Math.max(1, docTop + bh - start);    // distance scrolled until the area has left the screen
+      var room = reduce ? 0 : bh * ZOOM_ROOM;
+      var w = Math.max(bw, bh * it.ratio, (bh + room) * it.ratio), h = w / it.ratio;
+      if (bw / it.ratio - bh > room) { w = Math.max(bw, bh * it.ratio); h = w / it.ratio; }  // already enough spare height
+      var extra = h - bh;                              // spare picture height
+      var travel = reduce ? 0 : Math.min(extra, range * SPEED);
+      var p = Math.min(1, Math.max(0, (sy - start) / range));
+      var y = -(extra - travel) / 2 - travel * (1 - p);  // slides down as the page scrolls
       var host = it.el.parentElement;
       host.style.setProperty('--pp-bs', Math.ceil(w) + 'px ' + Math.ceil(h) + 'px');
       host.style.setProperty('--pp-y', y.toFixed(1) + 'px');
