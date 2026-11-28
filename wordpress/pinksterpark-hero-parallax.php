@@ -2,14 +2,18 @@
 /**
  * Pinksterpark: gentle "floating" (parallax) background for the Home banner and the About hero.
  *
- * Why: the theme's own parallax shifts the banner picture upward while scrolling. With a short, wide
- * picture it runs out at the bottom and shows a grey strip. This script sizes each picture so it always
- * has room to move, then moves it more slowly than the page so the content appears to float over it.
+ * Why: the theme's own parallax shifts the banner picture while scrolling. With a short, wide picture it
+ * runs out and shows a grey strip. This script sizes each picture so it always has room to move, then
+ * moves it more slowly than the page so the content appears to float over it.
+ *
+ * How: the size and position are applied through a stylesheet rule (with !important) driven by CSS
+ * variables set on the parent element, because the theme rewrites the banner's own style attribute
+ * on every scroll.
  *
  * Applies to:
  *  - Home page banner:  .top-banner-wrap .banner-inner   (theme header image)
  *  - About page hero:   .elementor-element-188b7c6       (Elementor container background)
- * Respects "reduce motion" settings (the picture then simply stays still and fully covers the area).
+ * Respects "reduce motion" settings (the picture then stays still and fully covers the area).
  *
  * Installed on pinksterpark.co.za as Code Snippets snippet "Pinksterpark hero parallax" (front-end scope).
  * Source of truth: paste the contents (without the opening <?php line) into the snippet when this file changes.
@@ -25,6 +29,14 @@ add_action('wp_footer', function () {
   var MOVE = 0.22;          // how far the picture travels, as a share of the area's height
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var items = [];
+
+  var css = document.createElement('style');
+  css.id = 'pp-hero-parallax-css';
+  css.textContent = SELECTORS.map(function (s) {
+    return s + '{background-size:var(--pp-bs,cover)!important;background-position:center var(--pp-y,50%)!important;' +
+      'background-repeat:no-repeat!important;background-attachment:scroll!important}';
+  }).join('');
+  document.head.appendChild(css);
 
   function setup() {
     SELECTORS.forEach(function (s) {
@@ -54,11 +66,9 @@ add_action('wp_footer', function () {
       var p = (vh - r.top) / (vh + bh);           // 0 when the area enters at the bottom, 1 when it leaves at the top
       p = Math.min(1, Math.max(0, p));
       var y = base - t * (1 - p);
-      var st = it.el.style;
-      st.setProperty('background-size', Math.ceil(w) + 'px ' + Math.ceil(h) + 'px', 'important');
-      st.setProperty('background-position', 'center ' + y.toFixed(1) + 'px', 'important');
-      st.setProperty('background-repeat', 'no-repeat', 'important');
-      st.setProperty('background-attachment', 'scroll', 'important');
+      var host = it.el.parentElement;
+      host.style.setProperty('--pp-bs', Math.ceil(w) + 'px ' + Math.ceil(h) + 'px');
+      host.style.setProperty('--pp-y', y.toFixed(1) + 'px');
     });
   }
 
