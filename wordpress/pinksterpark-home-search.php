@@ -48,18 +48,6 @@ add_action('wp_footer', function () {
     a.className = 'flex-search pp-keep';
     a.innerHTML = '<a class="pp-apply-btn" href="' + apply + '">Apply to Live Here</a>';
     row.appendChild(a);
-    var wrap = document.querySelector(".top-banner-wrap");
-    if (wrap && !document.getElementById("pp-photo-credit")) {
-      if (getComputedStyle(wrap).position === "static") { wrap.style.position = "relative"; }
-      var cr = document.createElement("a");
-      cr.id = "pp-photo-credit";
-      cr.className = "pp-photo-credit";
-      cr.href = "https://commons.wikimedia.org/wiki/File:Helderberg_Mountain_in_Somerset_West.jpg";
-      cr.target = "_blank";
-      cr.rel = "noopener";
-      cr.textContent = "Photo: SkyPixels, CC BY-SA 4.0, Wikimedia Commons";
-      wrap.appendChild(cr);
-    }
     var all = form.querySelector('.houzez-status-tabs a[data-val=""]');
     if (all) { all.textContent = 'All Homes'; }
     form.addEventListener('submit', function (e) {
