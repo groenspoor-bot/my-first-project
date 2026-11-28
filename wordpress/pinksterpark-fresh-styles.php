@@ -15,6 +15,6 @@ add_filter('style_loader_src', function ($src, $handle) {
     if (strpos($src, '/uploads/elementor/css/') === false) { return $src; }
     $uploads = wp_upload_dir();
     $file = trailingslashit($uploads['basedir']) . 'elementor/css/' . basename((string) parse_url($src, PHP_URL_PATH));
-    if (file_exists($file)) { $src = add_query_arg('ver', filemtime($file), remove_query_arg('ver', $src)); }
+    if (file_exists($file)) { $src = add_query_arg('ppv', filemtime($file), $src); }
     return $src;
-}, 20, 2);
+}, 99999, 2); // runs last: the theme strips "ver" from asset links
