@@ -19,6 +19,8 @@ add_action('wp_head', function () {
         . '.houzez-search-form-js .search-banner-wrap .pp-keep{flex:0 1 auto;min-width:210px}'
         . '.houzez-search-form-js .pp-apply-btn{display:block;text-align:center;background:#fff;color:#2f5e99;border:2px solid #2f5e99;font-weight:600;border-radius:4px;padding:.55rem 1.2rem;text-decoration:none;line-height:1.4}'
         . '.houzez-search-form-js .pp-apply-btn:hover{background:#2f5e99;color:#fff}'
+        . '.pp-photo-credit{position:absolute;right:12px;bottom:8px;z-index:5;font-size:11px;color:rgba(255,255,255,.85)!important;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}.pp-photo-credit:hover{color:#fff!important;text-decoration:underline}'
+        . '@media(max-width:575px){.top-banner-wrap .banner-inner{background-position:center 12%!important}}'
         . '@media(max-width:575px){.houzez-search-form-js .search-banner-wrap .pp-keep{width:100%}}'
         . '</style>' . "\n";
 });
@@ -46,6 +48,18 @@ add_action('wp_footer', function () {
     a.className = 'flex-search pp-keep';
     a.innerHTML = '<a class="pp-apply-btn" href="' + apply + '">Apply to Live Here</a>';
     row.appendChild(a);
+    var wrap = document.querySelector(".top-banner-wrap");
+    if (wrap && !document.getElementById("pp-photo-credit")) {
+      if (getComputedStyle(wrap).position === "static") { wrap.style.position = "relative"; }
+      var cr = document.createElement("a");
+      cr.id = "pp-photo-credit";
+      cr.className = "pp-photo-credit";
+      cr.href = "https://commons.wikimedia.org/wiki/File:Helderberg_Mountain_in_Somerset_West.jpg";
+      cr.target = "_blank";
+      cr.rel = "noopener";
+      cr.textContent = "Photo: SkyPixels, CC BY-SA 4.0, Wikimedia Commons";
+      wrap.appendChild(cr);
+    }
     var all = form.querySelector('.houzez-status-tabs a[data-val=""]');
     if (all) { all.textContent = 'All Homes'; }
     form.addEventListener('submit', function (e) {
