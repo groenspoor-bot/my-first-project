@@ -8,7 +8,8 @@
  *  - The picture is sized to cover the area. If that leaves less spare height than ZOOM_ROOM allows,
  *    it is enlarged a little so there is room to move (never more than needed).
  *  - While the area scrolls from its starting place until it leaves the top of the screen, the picture
- *    slides down inside it by up to SPEED x the distance scrolled, limited by the spare height.
+ *    starts with its top edge showing and glides by up to SPEED x the distance scrolled, limited by the
+ *    spare height.
  *  - Size and position are applied through a stylesheet rule (!important) driven by CSS variables on the
  *    parent element, because the theme rewrites the banner's own style attribute on every scroll and
  *    Elementor adds a background transition (switched off here).
@@ -71,7 +72,7 @@ add_action('wp_footer', function () {
       var extra = h - bh;                              // spare picture height
       var travel = reduce ? 0 : Math.min(extra, range * SPEED);
       var p = Math.min(1, Math.max(0, (sy - start) / range));
-      var y = -(extra - travel) / 2 - travel * (1 - p);  // slides down as the page scrolls
+      var y = -travel * p;                             // starts at the top of the picture, then glides upward as the page scrolls
       var host = it.el.parentElement;
       host.style.setProperty('--pp-bs', Math.ceil(w) + 'px ' + Math.ceil(h) + 'px');
       host.style.setProperty('--pp-y', y.toFixed(1) + 'px');
