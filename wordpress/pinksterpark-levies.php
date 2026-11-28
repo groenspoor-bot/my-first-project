@@ -26,3 +26,8 @@ add_filter('get_post_metadata', function ($value, $post_id, $meta_key, $single) 
     if ($text === null) { return $value; }
     return $single ? $text : array($text);
 }, 10, 4);
+
+/* Give the levies line its own row on listing cards so longer text never runs under the Details button. */
+add_action('wp_head', function () {
+    echo '<style id="pp-levies-css">.item-amenities li.h-monthly-levies{flex:1 1 100%;display:block!important;margin-right:0!important;line-height:1.45}.item-amenities li.h-monthly-levies .hz-figure{font-weight:inherit}.item-amenities li.h-monthly-levies~li.h-type{min-height:40px;align-items:center}</style>' . "\n";
+});
