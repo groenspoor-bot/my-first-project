@@ -6,7 +6,10 @@
  */
 if (!defined('ABSPATH')) { exit; }
 add_action('template_redirect', function () {
-    $map = array('listings-grid-v7-full-width-3cols' => '/available-homes/');
+    $map = array(
+        'listings-grid-v7-full-width-3cols' => '/available-homes/',
+        'grid-full-width-2-cols'            => '/accommodation/',
+    );
     $path = trim((string) parse_url(isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH), '/');
     if (isset($map[$path])) {
         $query = isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING'] !== '' ? '?' . $_SERVER['QUERY_STRING'] : '';
