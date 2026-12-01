@@ -48,3 +48,28 @@ add_action('save_post_property', function ($post_id) {
     $queued[$post_id] = true;
     add_action('shutdown', function () use ($post_id) { pp_listing_apply_defaults($post_id); }, 1);
 });
+
+/* New listings: preselect "Pinksterpark Office" (user 2) as the Author on the Create a Listing form.
+   Only when starting a new listing; editing an existing home keeps its author. It can still be changed by hand. */
+add_action('wp_footer', function () {
+    if (!is_page(16053) || !empty($_GET['edit_property']) || !get_userdata(2)) { return; }
+    ?>
+<script id="pp-default-author">
+(function () {
+  var OFFICE = '2';
+  function apply() {
+    var hidden = document.querySelector('#submit_property_form [name="property_author"]');
+    if (hidden) { hidden.value = OFFICE; }
+    ['property-author-js', 'property-author-mobile-js'].forEach(function (id) {
+      var s = document.getElementById(id);
+      if (!s || !s.querySelector('option[value="' + OFFICE + '"]')) { return; }
+      s.value = OFFICE;
+      if (window.jQuery && jQuery.fn.selectpicker) { jQuery(s).selectpicker('refresh'); }
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', apply); } else { apply(); }
+  window.addEventListener('load', apply);
+})();
+</script>
+    <?php
+}, 100);
